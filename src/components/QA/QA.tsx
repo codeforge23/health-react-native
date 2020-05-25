@@ -17,7 +17,7 @@ import RNFetchBlob from 'rn-fetch-blob';
 import PopupForQA from './PopupForQA';
 import { Icon, TouchableOpacity, Text } from '../common';
 import { updatePointsFromFile } from '../../actions/ExposuresActions';
-import { checkSickPeople, checkSickPeopleFromFile, queryDB } from '../../services/Tracker';
+import { checkGeoSickPeople, checkBLESickPeople, checkSickPeopleFromFile, queryDB } from '../../services/Tracker';
 import { insertToSampleDB, kmlToGeoJson } from '../../services/LocationHistoryService';
 import { getUserLocationsReadyForServer } from '../../services/DeepLinkService';
 import { clusterSample } from '../../services/ClusteringService';
@@ -210,7 +210,7 @@ const QA = ({ navigation, updatePointsFromFile }: Props) => {
 
   const initCheckSickPeople = async (isClusters: boolean) => {
     try {
-      await checkSickPeople(true, isClusters);
+      await checkGeoSickPeople(true, isClusters);
       Alert.alert('Checking...', '', [{ text: 'OK' }]);
     } catch (e) {
       Alert.alert('Error', '', [{ text: 'OK' }]);
@@ -335,7 +335,7 @@ const QA = ({ navigation, updatePointsFromFile }: Props) => {
       }
     };
 
-    prompt('הכנס URL להורדה', undefined, [{ text: 'Cancel', onPress: () => {}, style: 'cancel' }, { text: 'OK', onPress: onUrlEntered, style: 'default' }], { type: 'plain-text' });
+    prompt('הכנס URL להורדה', undefined, [{ text: 'Cancel', onPress: () => { }, style: 'cancel' }, { text: 'OK', onPress: onUrlEntered, style: 'default' }], { type: 'plain-text' });
   };
 
   const matchBLEFromUrl = async () => {
@@ -352,7 +352,7 @@ const QA = ({ navigation, updatePointsFromFile }: Props) => {
       }
     };
 
-    prompt('הכנס URL להורדה', undefined, [{ text: 'Cancel', onPress: () => {}, style: 'cancel' }, { text: 'OK', onPress: onUrlEntered, style: 'default' }], { type: 'plain-text' });
+    prompt('הכנס URL להורדה', undefined, [{ text: 'Cancel', onPress: () => { }, style: 'cancel' }, { text: 'OK', onPress: onUrlEntered, style: 'default' }], { type: 'plain-text' });
   };
 
   const getAllBLEScans = () => {
@@ -447,6 +447,10 @@ const QA = ({ navigation, updatePointsFromFile }: Props) => {
         <View style={styles.buttonWrapper}>
           <Button title="טען BLE DB מ URL" onPress={writeToBLEDBFromUrl} />
         </View>
+        
+        <View style={styles.buttonWrapper}>
+          <Button title="Share ephemerals " onPress={() => SpecialBle.exportAllContactsAsCsv()} />
+        </View>
 
         <View style={styles.buttonWrapper}>
           <Button title="שתף מידע BLE" onPress={shareBLEData} />
@@ -486,6 +490,14 @@ const QA = ({ navigation, updatePointsFromFile }: Props) => {
 
         <View style={styles.buttonWrapper}>
           <Button title="!!!!!נקה את כל ה clusters מה-DB!!!!!" onPress={clearClustersDB} color="red" />
+        </View>
+
+        <View style={styles.buttonWrapper}>
+          <Button title="!!!!!נקה BLE DB!!!!!" onPress={() => {
+            SpecialBle.cleanScansDB()
+            SpecialBle.cleanDevicesDB()
+            Alert.alert('Cleared', '', [{ text: 'OK' }]);
+          }} color="red" />
         </View>
       </ScrollView>
 
